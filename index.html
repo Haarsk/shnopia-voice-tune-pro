@@ -169,6 +169,30 @@ select,.bpm input,.bs button{background:#0d1110;border-color:#465049;color:var(-
 .eng{text-align:center;padding:4px 12px 24px;color:#2b322e;font:600 17px/1.3 'Barlow Condensed','Arial Narrow',sans-serif;text-shadow:0 1px 0 rgba(255,255,255,.75)}
 @media (max-width:700px){.plate{flex-direction:column;align-items:stretch;padding:16px 30px}.plate p{font-size:clamp(28px,10vw,52px);text-align:center}.plate svg{flex:none;width:100%;max-width:none}}
 @media (max-width:700px){.plate{flex-direction:row;align-items:center;padding:12px 26px;gap:8px 14px}.plate svg{flex:1 1 0;width:auto}}
+.tp{margin:8px 0;padding:10px;border-radius:10px;border:2px solid #0a0d0c;background:linear-gradient(180deg,#1a1f1d,#101413);box-shadow:inset 0 0 0 1px #39423c,inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.55);color:#f3f5ee}
+.tp-h{display:flex;align-items:center;gap:10px;margin-bottom:8px;font:700 15px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.1em}
+.tp-h .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9b3aa;font-weight:500;letter-spacing:0}
+.tp-h .pos{font:700 20px 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--ac);min-width:48px;text-align:right}
+.tp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tp-btn{--c:#b4beb6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 4px;border-radius:9px;cursor:pointer;background:linear-gradient(180deg,#2c3330,#191e1c);border:1px solid #070908;border-bottom-width:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 4px rgba(0,0,0,.5);color:color-mix(in srgb,var(--c) 55%,#59625c);-webkit-tap-highlight-color:transparent}
+.tp-btn i{font-style:normal;font-size:20px;line-height:1}
+.tp-btn span{font:700 13px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.1em;white-space:nowrap}
+.tp-btn:active{transform:translateY(2px);border-bottom-width:2px}
+.tp-btn:disabled{opacity:.4;cursor:default}
+.tp-btn.lit{color:#151a18;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 70%);border-color:color-mix(in srgb,var(--c) 45%,#000);box-shadow:0 0 14px color-mix(in srgb,var(--c) 75%,transparent),inset 0 1px 0 rgba(255,255,255,.6)}
+.tp-play{--c:#5fe3a1}.tp-stop{--c:#e9ecf0}.tp-loop{--c:#d8ff2e}.tp-rec{--c:#ff4a36}.tp-exp{--c:#7fd4ff}
+.tp-rec.lit{animation:tpBlink 1s steps(2,jump-none) infinite}
+@keyframes tpBlink{50%{box-shadow:0 0 4px rgba(255,74,54,.4);filter:brightness(.8)}}
+@media (prefers-reduced-motion:reduce){.tp-rec.lit{animation:none}}
+.tp-measures{grid-column:1/-1;display:flex;align-items:stretch;gap:6px;padding:6px;border-radius:9px;background:#0d1110;border:1px solid #2b322e}
+.tp-measures>span{align-self:center;padding:0 4px;font:700 12px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.1em;color:#a9b3aa}
+.tp-seg{flex:1;min-height:40px;border-radius:7px;cursor:pointer;font:700 17px 'Barlow Condensed','Arial Narrow',sans-serif;background:linear-gradient(180deg,#2c3330,#191e1c);border:1px solid #070908;border-bottom-width:3px;color:#7d877f}
+.tp-seg.lit{background:#d8ff2e;color:#151a18;border-color:#7f9912;box-shadow:0 0 10px rgba(216,255,46,.6)}
+.tp-grid>.tp-exp{grid-column:1/-1;min-height:48px;flex-direction:row;gap:10px}
+@media (min-width:900px){.tp-grid{grid-template-columns:repeat(4,96px) minmax(300px,1fr) 170px}.tp-measures,.tp-grid>.tp-exp{grid-column:auto}.tp-grid>.tp-exp{min-height:58px}}
+.pf label{display:block;margin:12px 0 4px;font:700 15px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.06em}
+.pf select{width:100%;min-height:40px;font-size:16px;padding:6px;border-radius:6px;background:#0a0d0c;color:inherit;border:1px solid var(--ln)}
+.pf p{margin:6px 0;font-size:14px;line-height:1.4;opacity:.85}
 </style>
 </head>
 <body>
@@ -186,6 +210,7 @@ select,.bpm input,.bs button{background:#0d1110;border-color:#465049;color:var(-
   <div class="lat" id="lat">DSP LATENCY: —</div>
   <div class="tb">
     <button id="bTheme">THEME<small id="thN">ACID</small></button>
+    <button id="bPrefs" title="Cartes son : entrée et sortie audio">PREFS</button>
     <button id="bBackup">BACKUP</button>
     <button id="bDash" class="on">DASHBOARD</button>
   </div>
@@ -199,13 +224,22 @@ select,.bpm input,.bs button{background:#0d1110;border-color:#465049;color:var(-
     <button class="bt" id="bLoad">Charger un fichier</button><input type="file" id="file" accept="audio/*" hidden>
     <button class="bt hi" id="bDemo">Voix démo</button>
     <button class="bt hi" id="bDemo2">Démo Fip</button>
-    <button class="bt" id="bPlay" disabled>▶ Lecture</button>
-    <button class="bt rec" id="bRec" aria-pressed="false" title="Enregistrer en direct au micro">● REC</button>
-    <div class="tg"><span>Boucle</span><button class="sw" data-s="loop"></button></div>
-    <span class="nm" id="tName">Lance la voix démo ou glisse un fichier audio ici</span>
-    <span class="pos" id="tPos">0:00</span>
   </div>
 </div>
+<section class="tp" aria-label="Transport">
+  <div class="tp-h"><b>TRANSPORT</b><span class="nm" id="tName">Lance la voix démo, charge un fichier ou enregistre au micro</span><span class="pos" id="tPos">0:00</span></div>
+  <div class="tp-grid">
+    <button id="bPlay" class="tp-btn tp-play" aria-pressed="false" disabled title="Lancer la lecture (ou repartir du début)"><i>▶</i><span>PLAY</span></button>
+    <button id="bStop" class="tp-btn tp-stop" title="Arrêter la lecture"><i>■</i><span>STOP</span></button>
+    <button id="bLoop" class="tp-btn tp-loop" aria-pressed="false" title="Boucle : allumé, la lecture tourne sans fin"><i>⟲</i><span>LOOP</span></button>
+    <button id="bRec" class="tp-btn tp-rec" aria-pressed="false" title="Enregistrer en direct au micro ou à la carte son"><i>●</i><span id="bRecL">REC</span></button>
+    <div class="tp-measures" role="group" aria-label="Longueur de lecture et d'export, en mesures">
+      <span>MESURES</span>
+      <button class="tp-seg lit" data-bars="0">TOUT</button><button class="tp-seg" data-bars="1">1</button><button class="tp-seg" data-bars="2">2</button><button class="tp-seg" data-bars="4">4</button><button class="tp-seg" data-bars="8">8</button>
+    </div>
+    <button id="bExport" class="tp-btn tp-exp" disabled title="Exporter le son traité par le rack en fichier WAV, sur la longueur choisie"><i>⤓</i><span id="bExportL">EXPORT WAV</span></button>
+  </div>
+</section>
 <nav class="tabs" id="tabs" aria-label="Modules"></nav>
 
 <section class="pn" id="pPitch">
@@ -390,7 +424,7 @@ const eT=$('#eType');eT.innerHTML=EQT.map(([v,l])=>`<option value="${v}">${l}</o
 eT.addEventListener('change',()=>{if(B().lk){eT.value=B().t;return toast('Bande verrouillée')}B().t=eT.value;eqDirty=true;changed()});
 function syncSw(){$$('.sw[data-s]').forEach(b=>{const on=!!P[b.dataset.s];b.setAttribute('role','switch');b.setAttribute('aria-checked',on);b.textContent=on?'ON':'OFF'});
  const bo=$('#bandOn');bo.setAttribute('role','switch');bo.setAttribute('aria-checked',B().on);bo.textContent=B().on?'ON':'OFF';document.body.classList.toggle('basic',!P.adv)}
-$$('.sw[data-s]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.s;P[k]=!P[k];syncSw();if(k==='loop'&&node)node.loop=P.loop;changed()}));
+$$('.sw[data-s]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.s;P[k]=!P[k];syncSw();changed()}));
 $('#bandOn').addEventListener('click',()=>{B().on=!B().on;syncSw();eqDirty=true;changed()});
 $('#eLock').addEventListener('change',e=>{B().lk=e.target.checked;save()});
 function syncSel(){$$('select[data-p]').forEach(s=>s.value=P[s.dataset.p]);$('#bpm').value=P.bpm}
@@ -531,23 +565,58 @@ setInterval(ctl,15);
 
 /* ---------- transport ---------- */
 let buf=null,node=null,playing=false,offs=0,startT=0;A.t0=0;
-async function ensure(){if(!ctx){build();wire();upd();impulse();irKey=P.revType+P.rDec}if(ctx.state!=='running')await ctx.resume()}
-const pos=()=>buf?(playing?(ctx.currentTime-startT)%buf.duration:offs):0;
-function play(){if(!buf)return;const n=ctx.createBufferSource();n.buffer=buf;n.loop=P.loop;n.connect(A.src);n.start(0,offs%buf.duration);node=n;startT=ctx.currentTime-offs;A.t0=startT;playing=true;
- n.onended=()=>{if(node===n){playing=false;offs=0;node=null;$('#bPlay').textContent='▶ Lecture'}};$('#bPlay').textContent='■ Stop'}
-function stop(){if(node){offs=pos();const n=node;node=null;n.onended=null;n.stop();n.disconnect()}playing=false;$('#bPlay').textContent='▶ Lecture'}
-$('#bPlay').onclick=async()=>{await ensure();playing?stop():play()};
-function setBuf(b,name){stop();buf=b;offs=0;$('#tName').textContent=name+' · '+b.duration.toFixed(1)+' s';$('#bPlay').disabled=false;pcLive.fill(0);rmsHist.length=0;aeq.n=0;aeq.acc.fill(0);DOC.n=0;play()}
+async function ensure(){if(!ctx){build();wire();upd();impulse();irKey=P.revType+P.rDec;if(typeof applyOut==='function')applyOut()}if(ctx.state!=='running')await ctx.resume()}
+/* Lecture : PLAY repart du début, STOP revient au début, LOOP boucle, MESURES limite la longueur */
+let bars=0,recOn=false,exporting=false;
+const region=()=>buf?(bars?Math.min(buf.duration,bars*240/(P.bpm||120)):buf.duration):0;
+const pos=()=>buf?(playing?(P.loop?(ctx.currentTime-startT)%region():Math.min(ctx.currentTime-startT,region())):offs):0;
+function tpUI(){const p=$('#bPlay'),busy=recOn||exporting;p.classList.toggle('lit',playing);p.setAttribute('aria-pressed',playing);p.disabled=!buf||busy;
+ $('#bStop').classList.toggle('lit',!playing&&!!buf&&!busy);$('#bLoop').classList.toggle('lit',!!P.loop);$('#bLoop').setAttribute('aria-pressed',!!P.loop);
+ $('#bExport').disabled=!buf||recOn||exporting;$('#bRec').disabled=exporting}
+function play(loop=P.loop){if(!buf)return;const R=region(),o=offs%R,n=ctx.createBufferSource();n.buffer=buf;n.loop=loop;n.loopStart=0;n.loopEnd=R;n.connect(A.src);
+ if(loop)n.start(0,o);else n.start(0,o,R-o);node=n;startT=ctx.currentTime-o;A.t0=startT;playing=true;
+ n.onended=()=>{if(node===n){playing=false;offs=0;node=null;tpUI()}};tpUI()}
+function stop(){if(node){const n=node;node=null;n.onended=null;n.stop();n.disconnect()}playing=false;offs=0;tpUI()}
+$('#bPlay').onclick=async()=>{if(!buf||recOn||exporting)return;await ensure();stop();play()};
+$('#bStop').onclick=()=>{if(!exporting)stop()};
+$('#bLoop').onclick=()=>{P.loop=!P.loop;if(playing&&!exporting){const o=pos();stop();offs=o;play()}changed();tpUI()};
+$$('.tp-seg').forEach(g=>g.onclick=()=>{if(exporting)return;bars=+g.dataset.bars;$$('.tp-seg').forEach(x=>x.classList.toggle('lit',x===g));if(playing){stop();play()}
+ if(buf)toast(bars?`Lecture et export : ${bars} mesure${bars>1?'s':''} à ${P.bpm} BPM (${region().toFixed(1)} s)`:'Lecture et export : tout le son')});
+/* EXPORT : on rejoue la longueur choisie dans le rack et on capte la sortie telle qu'on l'entend */
+function wav(ch,sr){const n=ch[0].length,v=new DataView(new ArrayBuffer(44+n*4)),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
+ for(let i=0;i<n;i++)for(let c=0;c<2;c++)v.setInt16(44+i*4+c*2,Math.round(Math.max(-1,Math.min(1,ch[c][i]))*32767),true);return v.buffer}
+async function exportWav(){if(!buf||recOn||exporting)return;await ensure();stop();
+ const sr=ctx.sampleRate,R=region(),total=Math.round(R*sr),out=[new Float32Array(total),new Float32Array(total)];let got=0,t0=0,done;
+ const sp=ctx.createScriptProcessor(4096,2,2),mute=ctx.createGain();mute.gain.value=0;A.bus.connect(sp);sp.connect(mute);mute.connect(ctx.destination);
+ const finished=new Promise(z=>done=z);
+ sp.onaudioprocess=e=>{if(!t0||got>=total)return;const L=e.inputBuffer.getChannelData(0),Rr=e.inputBuffer.getChannelData(1);
+  let skip=0;if(!got){const pt=typeof e.playbackTime==='number'?e.playbackTime:ctx.currentTime;skip=Math.round((t0-pt)*sr);if(skip>=L.length)return;if(skip<0)skip=0}
+  const n=Math.min(L.length-skip,total-got);out[0].set(L.subarray(skip,skip+n),got);out[1].set(Rr.subarray(skip,skip+n),got);got+=n;
+  $('#bExportL').textContent='EXPORT '+Math.round(got/total*100)+' %';if(got>=total)done()};
+ exporting=true;tpUI();$('#bExport').classList.add('lit');toast('Export en cours : le son est rejoué dans le rack, laisse la page ouverte',3000);
+ offs=0;play(false);t0=startT;
+ await Promise.race([finished,new Promise(z=>setTimeout(z,(R+3)*1000))]);
+ sp.onaudioprocess=null;try{A.bus.disconnect(sp)}catch(e){}sp.disconnect();mute.disconnect();
+ exporting=false;stop();$('#bExport').classList.remove('lit');$('#bExportL').textContent='EXPORT WAV';
+ if(got<total*.98)return toast('Export interrompu — réessaie en laissant la page au premier plan',4000);
+ const u=URL.createObjectURL(new Blob([wav(out,sr)],{type:'audio/wav'})),l=document.createElement('a');l.href=u;l.download='shnopia-voice-'+(bars?bars+'mes-'+P.bpm+'bpm':'complet')+'.wav';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+ toast('Export terminé : '+R.toFixed(1)+' s de son traité')}
+$('#bExport').onclick=exportWav;
+tpUI();
+function setBuf(b,name){stop();buf=b;offs=0;$('#tName').textContent=name+' · '+b.duration.toFixed(1)+' s';pcLive.fill(0);rmsHist.length=0;aeq.n=0;aeq.acc.fill(0);DOC.n=0;play()}
 $('#bLoad').onclick=()=>$('#file').click();
 /* ---------- REC : prise en direct au micro (téléphone ou ordinateur) ---------- */
 let rec=null;const REC_MAX=300;
-const recUI=on=>{const b=$('#bRec');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(!on)b.textContent='● REC';$('#bPlay').disabled=on||!buf};
+const recUI=on=>{const b=$('#bRec');b.classList.toggle('lit',on);b.setAttribute('aria-pressed',on);if(!on)$('#bRecL').textContent='REC';recOn=on;tpUI()};
 function recEnd(){if(!rec)return;clearInterval(rec.tick);rec.stream.getTracks().forEach(t=>t.stop())}
 async function recStart(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return toast('Enregistrement micro indisponible dans ce navigateur');
  await ensure();stop();let stream;
  // C'est ici que le navigateur demande l'accès au micro. Traitements du téléphone coupés : on veut la voix brute.
- try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ const micOpts=id=>({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(id?{deviceId:{exact:id}}:{})}});
+ if(AUD.inId){try{const i=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');if(!i.some(d=>d.deviceId===AUD.inId)){const m=AUD.inLabel&&i.find(d=>d.label===AUD.inLabel);if(m){AUD.inId=m.deviceId;savePf()}}}catch(e){}}
+ try{try{stream=await navigator.mediaDevices.getUserMedia(micOpts(AUD.inId))}catch(e){if(!AUD.inId||!e||(e.name!=='OverconstrainedError'&&e.name!=='NotFoundError'))throw e;stream=await navigator.mediaDevices.getUserMedia(micOpts(''));toast('Entrée choisie introuvable : entrée par défaut utilisée')}}
  catch(e){return toast(e&&e.name==='NotFoundError'?'Aucun micro trouvé sur cet appareil':'Micro refusé — autorise le micro pour ce site dans le navigateur',4000)}
  let mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());return toast('Enregistrement micro indisponible dans ce navigateur')}
  const chunks=[],t0=performance.now();rec={mr,stream,tick:0};
@@ -557,7 +626,7 @@ async function recStart(){
    setBuf(b,'Prise micro');toast('Prise enregistrée — clique sur Detect Key / BPM pour caler la tonalité')}
   catch(e){toast('Prise trop courte ou illisible — réessaie')}};
  mr.onerror=()=>{recEnd();rec=null;recUI(false);toast('L’enregistrement s’est interrompu')};
- const show=()=>{const s=Math.floor((performance.now()-t0)/1000);$('#bRec').textContent='■ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=REC_MAX&&mr.state==='recording')mr.stop()};
+ const show=()=>{const s=Math.floor((performance.now()-t0)/1000);$('#bRecL').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=REC_MAX&&mr.state==='recording')mr.stop()};
  recUI(true);show();rec.tick=setInterval(show,250);mr.start();toast('Enregistrement… reclique sur le bouton pour arrêter')}
 $('#bRec').onclick=()=>{if(rec){if(rec.mr.state==='recording')rec.mr.stop()}else recStart()};
 async function loadFile(f){if(!f)return;await ensure();try{const b=await ctx.decodeAudioData(await f.arrayBuffer());setBuf(b,f.name);toast('Fichier chargé — clique sur Detect Key / BPM pour caler la tonalité')}catch(e){toast('Format audio non lisible par le navigateur')}}
@@ -696,6 +765,25 @@ function backup(){openDlg('Backup',`<p class="hint">Copie ce texte pour sauvegar
  $('#bkI').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o||!Array.isArray(o.eq)||o.eq.length!==6)throw 0;loadPreset(o);toast('Backup importé');closeDlg()}catch(e){toast('Backup invalide')}};
  $('#bkR').onclick=()=>{loadPreset({});toast('Réglages par défaut');closeDlg()}}
 $('#bBackup').onclick=backup;
+/* ---------- Préférences : cartes son (entrée et sortie) ---------- */
+const AK='shnopia-vtp-audio';let AUD={inId:'',outId:''};try{AUD={...AUD,...JSON.parse(localStorage.getItem(AK)||'{}')}}catch(e){}
+const canOut=()=>!!(window.AudioContext&&AudioContext.prototype.setSinkId);
+async function applyOut(say){if(!ctx||!canOut())return;if(!say&&(ctx.sinkId||'')===(AUD.outId||''))return;try{if(AUD.outId){const o=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput');if(!o.some(d=>d.deviceId===AUD.outId)){const m=AUD.outLabel&&o.find(d=>d.label===AUD.outLabel);if(!m)throw 0;AUD.outId=m.deviceId;savePf()}}await ctx.setSinkId(AUD.outId||'');if(say)toast('Sortie audio changée')}catch(e){if(say)toast('Sortie indisponible : le son reste sur la sortie du système')}}
+async function prefs(){const md=navigator.mediaDevices;let devs=[];try{if(md&&md.enumerateDevices)devs=await md.enumerateDevices()}catch(e){}
+ const ins=devs.filter(d=>d.kind==='audioinput'),outs=devs.filter(d=>d.kind==='audiooutput'),named=devs.some(d=>d.label);
+ const opt=(list,cur,word,curL)=>'<option value="">Par défaut (celle du système)</option>'+list.filter(d=>d.deviceId&&d.deviceId!=='default').map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId===cur||(curL&&d.label===curL&&!list.some(x=>x.deviceId===cur))?' selected':''}>${esc(d.label||word+' '+(i+1))}</option>`).join('');
+ openDlg('Préférences',`<div class="pf">
+  <label for="pfIn">ENTRÉE AUDIO (micro ou carte son, pour REC)</label><select id="pfIn"${md?'':' disabled'}>${opt(ins,AUD.inId,'Entrée',AUD.inLabel)}</select>
+  <label for="pfOut">SORTIE AUDIO</label><select id="pfOut"${canOut()?'':' disabled'}>${opt(outs,AUD.outId,'Sortie',AUD.outLabel)}</select>
+  ${canOut()?'':'<p>Ce navigateur ne permet pas de choisir la sortie : le son sort sur la sortie du système. Sur ordinateur, Chrome ou Edge le permettent.</p>'}
+  ${named?'':'<p>Les noms des cartes son restent cachés tant que le micro n’est pas autorisé.</p><div class="acts"><button class="bt hi" id="pfAsk">Afficher les cartes son</button></div>'}
+  <p>${ctx?'Moteur audio : '+ctx.sampleRate+' Hz':'Le moteur audio démarre au premier son.'}</p></div>`);
+ $('#pfIn').onchange=e=>{AUD.inId=e.target.value;AUD.inLabel=AUD.inId?e.target.selectedOptions[0].textContent:'';savePf();toast('Entrée audio choisie pour REC')};
+ $('#pfOut').onchange=async e=>{AUD.outId=e.target.value;AUD.outLabel=AUD.outId?e.target.selectedOptions[0].textContent:'';savePf();await ensure();applyOut(true)};
+ const ask=$('#pfAsk');if(ask)ask.onclick=async()=>{try{const st=await md.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());prefs()}catch(e){toast('Micro refusé — autorise le micro pour ce site dans le navigateur',4000)}}}
+const savePf=()=>{try{localStorage.setItem(AK,JSON.stringify(AUD))}catch(e){}};
+$('#bPrefs').onclick=prefs;
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(!$('#ov').hidden&&$('#pfIn'))prefs()});
 function help(){openDlg('Aide',`<ul>
 <li><b>Source :</b> « Voix démo » joue un chant volontairement faux en C# mineur, « Démo Fip » une voix qui chante « Fip, et les serres de Pantin », fausse elle aussi ; « Charger un fichier » ou un glisser-déposer accepte MP3, WAV, M4A…</li>
 <li><b>Boutons :</b> glisse verticalement (Maj = réglage fin), molette, flèches du clavier ; double-clic = valeur par défaut.</li>
