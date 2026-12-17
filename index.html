@@ -212,6 +212,27 @@ select,.bpm input,.bs button{background:#0d1110;border-color:#465049;color:var(-
 .nv.now h4{font-size:28px;color:var(--ac)}
 .nv ul{margin:0;padding-left:20px}.nv li{margin:6px 0;font-size:15px;line-height:1.45}
 .tp-measures{flex-wrap:wrap}.tp-seg{min-width:42px}
+
+/* Notice, langue et « Yenkov would love to add » */
+.hp-block{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:10px}
+.hp-lang{display:flex;flex-direction:column;gap:4px;font:800 10px Inter,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a9b3aa}
+.hp-lang select{min-height:40px;padding:6px;border-radius:6px;background:#0d1110;color:#f3f5ee;border:1px solid #39423c;font:600 14px Inter,Arial,sans-serif;text-transform:none;letter-spacing:0}
+.hp-btns{display:flex;flex-wrap:wrap;gap:8px}
+.hp-btn{min-height:42px;padding:8px 14px;border-radius:8px;cursor:pointer;font:800 12px Inter,Arial,sans-serif;letter-spacing:.04em;background:linear-gradient(180deg,#3c414a,#24272d);color:#f3f5ee;border:1px solid #070908;border-bottom-width:3px}
+.hp-btn.hp-wish,.hp-btn.hp-ask{background:#d8ff2e;color:#151a18;border-color:#7f9912}
+.hp-dlg{width:min(820px,calc(100vw - 16px));max-height:calc(100vh - 16px);padding:16px;border-radius:12px;border:1px solid #39423c;background:linear-gradient(180deg,#1a1f1d,#101413);color:#f3f5ee;font-family:Inter,Arial,sans-serif;overflow-y:auto;box-sizing:border-box}
+.hp-dlg::backdrop{background:rgba(0,0,0,.7)}
+.hp-dlg,.hp-dlg *{user-select:text;-webkit-user-select:text}
+.hp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hp-head h2{margin:0;font:800 clamp(15px,4.4vw,21px) Inter,Arial,sans-serif;color:#d8ff2e}
+.hp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.hp-tab{min-height:38px;padding:6px 12px;border-radius:999px;cursor:pointer;font:700 12px Inter,Arial,sans-serif;background:#0d1110;color:#a9b3aa;border:1px solid #39423c}
+.hp-tab.on{background:#d8ff2e;color:#151a18;border-color:#7f9912}
+.hp-dedic{margin:0 0 12px;padding:12px 14px;border-radius:8px;border:1px solid #858c86;background:linear-gradient(170deg,#e9ebe5,#c3c8c1 55%,#d6dad3);color:#2b322e;font:800 15px/1.4 Inter,Arial,sans-serif;text-align:center}
+.hp-list{margin:0 0 16px;padding-left:22px}
+.hp-list li{margin:8px 0;font-size:15px;line-height:1.5;color:#f3f5ee}
+.hp-text{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;background:#0d1110;color:#f3f5ee;border:1px solid #39423c;font:16px/1.4 Inter,Arial,sans-serif;resize:vertical}
+.hp-note{margin:8px 0 12px;font-size:13px;line-height:1.4;color:#a9b3aa}
 </style>
 </head>
 <body>
@@ -827,6 +848,163 @@ $('#bBackup').onclick=backup;
 const AK='shnopia-vtp-audio';let AUD={inId:'',outId:''};try{AUD={...AUD,...JSON.parse(localStorage.getItem(AK)||'{}')}}catch(e){}
 const canOut=()=>!!(window.AudioContext&&AudioContext.prototype.setSinkId);
 async function applyOut(say){if(!ctx||!canOut())return;if(!say&&(ctx.sinkId||'')===(AUD.outId||''))return;try{if(AUD.outId){const o=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput');if(!o.some(d=>d.deviceId===AUD.outId)){const m=AUD.outLabel&&o.find(d=>d.label===AUD.outLabel);if(!m)throw 0;AUD.outId=m.deviceId;savePf()}}await ctx.setSinkId(AUD.outId||'');if(say)toast('Sortie audio changée')}catch(e){if(say)toast('Sortie indisponible : le son reste sur la sortie du système')}}
+/* =========================================================================
+   NOTICE en 5 langues, dédicace, et « Yenkov would love to add » (demande par e-mail)
+   ========================================================================= */
+const Help = (() => {
+  const MAIL = 'rossignol.p@gmail.com';
+  const SUBJECT = 'Yenkov would love to add';
+  const LANGS = { fr: 'Français', en: 'English', es: 'Español', it: 'Italiano', de: 'Deutsch' };
+  const UI = {
+    fr: { language: 'Langue', notice: 'Notice', title: "Mode d'emploi", wish: 'Yenkov aimerait ajouter…', ph: "Écris ici ce que tu aimerais voir dans l'appli…", ask: 'Demander', close: 'Fermer',
+      note: "Ton appli mail s'ouvre avec le message prêt : il reste à appuyer sur Envoyer.", empty: "Écris d'abord ton message.",
+      dedic: 'Pour Yenkov. De Pantin à Marseille : que ça sonne fort.' },
+    en: { language: 'Language', notice: 'Manual', title: 'User manual', wish: 'Yenkov would love to add…', ph: 'Write here what you would love to see in the app…', ask: 'Ask', close: 'Close',
+      note: 'Your mail app opens with the message ready: just press Send.', empty: 'Write your message first.',
+      dedic: 'For Yenkov. From Pantin to Marseille: play it loud.' },
+    es: { language: 'Idioma', notice: 'Manual', title: 'Manual de uso', wish: 'A Yenkov le encantaría añadir…', ph: 'Escribe aquí lo que te gustaría ver en la app…', ask: 'Pedir', close: 'Cerrar',
+      note: 'Se abre tu app de correo con el mensaje listo: solo falta pulsar Enviar.', empty: 'Escribe primero tu mensaje.',
+      dedic: 'Para Yenkov. De Pantin a Marsella: que suene fuerte.' },
+    it: { language: 'Lingua', notice: 'Manuale', title: "Istruzioni per l'uso", wish: 'Yenkov vorrebbe aggiungere…', ph: "Scrivi qui cosa ti piacerebbe vedere nell'app…", ask: 'Chiedi', close: 'Chiudi',
+      note: "Si apre la tua app di posta con il messaggio pronto: basta premere Invia.", empty: 'Scrivi prima il tuo messaggio.',
+      dedic: 'Per Yenkov. Da Pantin a Marsiglia: che suoni forte.' },
+    de: { language: 'Sprache', notice: 'Anleitung', title: 'Bedienungsanleitung', wish: 'Yenkov hätte gern noch…', ph: 'Schreib hier, was du dir in der App wünschst…', ask: 'Anfragen', close: 'Schließen',
+      note: 'Deine Mail-App öffnet sich mit der fertigen Nachricht: nur noch auf Senden drücken.', empty: 'Schreib zuerst deine Nachricht.',
+      dedic: 'Für Yenkov. Von Pantin nach Marseille: dreh es laut auf.' }
+  };
+  let app = { key: 'app', name: '', version: () => '', manual: {} };
+  let dlg = null;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function lang() {
+    let l = '';
+    try { l = localStorage.getItem(app.key + '-lang') || ''; } catch (err) { /* sans importance */ }
+    if (!LANGS[l]) l = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+    return LANGS[l] ? l : 'fr';
+  }
+  function setLang(l) {
+    if (!LANGS[l]) return;
+    try { localStorage.setItem(app.key + '-lang', l); } catch (err) { /* sans importance */ }
+    document.querySelectorAll('.hp-block').forEach((el) => { el.outerHTML = block(); });
+  }
+  const langOptions = () => Object.keys(LANGS).map((k) => `<option value="${k}"${k === lang() ? ' selected' : ''}>${LANGS[k]}</option>`).join('');
+
+  /** Bloc à placer dans le menu Préférences */
+  function block() {
+    const t = UI[lang()];
+    return `<div class="hp-block">
+      <label class="hp-lang"><span>${t.language}</span><select data-hp-lang>${langOptions()}</select></label>
+      <div class="hp-btns"><button type="button" class="hp-btn" data-hp-notice>${t.notice}</button>
+      <button type="button" class="hp-btn hp-wish" data-hp-wish>${t.wish}</button></div></div>`;
+  }
+
+  function open(html) {
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.className = 'hp-dlg';
+      document.body.appendChild(dlg);
+      dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-hp-close]')) dlg.close(); });
+    }
+    dlg.innerHTML = html;
+    if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+    dlg.scrollTop = 0;
+  }
+  function notice() {
+    const l = lang();
+    const t = UI[l];
+    open(`<div class="hp-head"><h2>${esc(app.name)} · ${t.title}</h2><button type="button" class="hp-btn" data-hp-close>${t.close}</button></div>
+      <div class="hp-tabs">${Object.keys(LANGS).map((k) => `<button type="button" class="hp-tab${k === l ? ' on' : ''}" data-hp-setlang="${k}">${LANGS[k]}</button>`).join('')}</div>
+      <p class="hp-dedic">${esc(t.dedic)}</p>
+      <ol class="hp-list">${(app.manual[l] || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+      <button type="button" class="hp-btn hp-wish" data-hp-wish>${t.wish}</button>`);
+  }
+  function wish() {
+    const t = UI[lang()];
+    open(`<div class="hp-head"><h2>${t.wish}</h2><button type="button" class="hp-btn" data-hp-close>${t.close}</button></div>
+      <textarea class="hp-text" rows="7" placeholder="${esc(t.ph)}" aria-label="${esc(t.wish)}"></textarea>
+      <p class="hp-note" data-hp-msg>${esc(t.note)}</p>
+      <button type="button" class="hp-btn hp-ask" data-hp-ask>${t.ask}</button>`);
+    dlg.querySelector('.hp-text').focus();
+  }
+  /** « Demander » : ouvre l'appli mail avec le message prêt à envoyer */
+  function ask() {
+    const t = UI[lang()];
+    const area = dlg.querySelector('.hp-text');
+    const text = area.value.trim();
+    if (!text) { dlg.querySelector('[data-hp-msg]').textContent = t.empty; area.focus(); return; }
+    const body = `${text}\n\n— ${app.name} ${app.version()}`;
+    const url = `mailto:${MAIL}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(body)}`;
+    api.lastMail = url;
+    const a = document.createElement('a');
+    a.href = url;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest ? e.target.closest('[data-hp-notice],[data-hp-wish],[data-hp-ask],[data-hp-setlang]') : null;
+    if (!t) return;
+    if (t.dataset.hpSetlang) { setLang(t.dataset.hpSetlang); notice(); }
+    else if (t.dataset.hpNotice !== undefined) notice();
+    else if (t.dataset.hpWish !== undefined) wish();
+    else if (t.dataset.hpAsk !== undefined) ask();
+  });
+  document.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.hpLang !== undefined) setLang(e.target.value); });
+
+  const api = { init(cfg) { app = cfg; }, block, lang, lastMail: '' };
+  return api;
+})();
+
+window.Help = Help;
+Help.init({ key: 'svtp', name: 'Shnopia Voice Tune Pro', version: () => (typeof CHANGELOG !== 'undefined' ? 'V' + CHANGELOG[0][0] : ''), manual: {
+  fr: [
+    "Charge un fichier, lance une démo, ou enregistre ta voix avec REC.",
+    "PLAY lit, STOP arrête, LOOP fait tourner en boucle. MESURES limite la lecture et l'export.",
+    "Detect Key / BPM trouve la tonalité et le tempo ; Tune corrige la justesse.",
+    "Chaque module (Gate, De-esser, Compressor, EQ, Reverb, Delay, Doubler) a son interrupteur ON/OFF et ses potards.",
+    "Original comparison (A/B) fait entendre le son d'origine pour comparer.",
+    "EXPORT WAV enregistre le son traité, en temps réel.",
+    "BACKUP garde tes réglages ; PRÉFS choisit le micro et la sortie audio."
+  ],
+  en: [
+    "Load a file, start a demo, or record your voice with REC.",
+    "PLAY plays, STOP stops, LOOP repeats. MESURES limits playback and export to a number of bars.",
+    "Detect Key / BPM finds the key and the tempo; Tune corrects the pitch.",
+    "Each module (Gate, De-esser, Compressor, EQ, Reverb, Delay, Doubler) has its ON/OFF switch and its knobs.",
+    "Original comparison (A/B) lets you hear the original sound to compare.",
+    "EXPORT WAV records the processed sound, in real time.",
+    "BACKUP keeps your settings; PRÉFS picks the microphone and the audio output."
+  ],
+  es: [
+    "Carga un archivo, lanza una demo o graba tu voz con REC.",
+    "PLAY reproduce, STOP detiene, LOOP repite en bucle. MESURES limita la reproducción y la exportación a unos compases.",
+    "Detect Key / BPM encuentra la tonalidad y el tempo; Tune corrige la afinación.",
+    "Cada módulo (Gate, De-esser, Compressor, EQ, Reverb, Delay, Doubler) tiene su interruptor ON/OFF y sus potenciómetros.",
+    "Original comparison (A/B) deja oír el sonido original para comparar.",
+    "EXPORT WAV graba el sonido procesado, en tiempo real.",
+    "BACKUP guarda tus ajustes; PRÉFS elige el micrófono y la salida de audio."
+  ],
+  it: [
+    "Carica un file, avvia una demo o registra la tua voce con REC.",
+    "PLAY riproduce, STOP ferma, LOOP ripete in loop. MESURES limita la riproduzione e l'esportazione a un numero di battute.",
+    "Detect Key / BPM trova la tonalità e il tempo; Tune corregge l'intonazione.",
+    "Ogni modulo (Gate, De-esser, Compressor, EQ, Reverb, Delay, Doubler) ha il suo interruttore ON/OFF e le sue manopole.",
+    "Original comparison (A/B) fa sentire il suono originale per confrontare.",
+    "EXPORT WAV registra il suono elaborato, in tempo reale.",
+    "BACKUP conserva le tue impostazioni; PRÉFS sceglie il microfono e l'uscita audio."
+  ],
+  de: [
+    "Lade eine Datei, starte eine Demo oder nimm deine Stimme mit REC auf.",
+    "PLAY spielt ab, STOP hält an, LOOP wiederholt. MESURES begrenzt Wiedergabe und Export auf eine Anzahl Takte.",
+    "Detect Key / BPM findet Tonart und Tempo; Tune korrigiert die Tonhöhe.",
+    "Jedes Modul (Gate, De-esser, Compressor, EQ, Reverb, Delay, Doubler) hat seinen ON/OFF-Schalter und seine Regler.",
+    "Original comparison (A/B) lässt dich zum Vergleich den Originalklang hören.",
+    "EXPORT WAV nimmt den bearbeiteten Klang in Echtzeit auf.",
+    "BACKUP sichert deine Einstellungen; PRÉFS wählt Mikrofon und Audioausgang."
+  ]
+} });
+
 async function prefs(){const md=navigator.mediaDevices;let devs=[];try{if(md&&md.enumerateDevices)devs=await md.enumerateDevices()}catch(e){}
  const ins=devs.filter(d=>d.kind==='audioinput'),outs=devs.filter(d=>d.kind==='audiooutput'),named=devs.some(d=>d.label);
  const opt=(list,cur,word,curL)=>'<option value="">Par défaut (celle du système)</option>'+list.filter(d=>d.deviceId&&d.deviceId!=='default').map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId===cur||(curL&&d.label===curL&&!list.some(x=>x.deviceId===cur))?' selected':''}>${esc(d.label||word+' '+(i+1))}</option>`).join('');
@@ -835,14 +1013,14 @@ async function prefs(){const md=navigator.mediaDevices;let devs=[];try{if(md&&md
   <label for="pfOut">SORTIE AUDIO</label><select id="pfOut"${canOut()?'':' disabled'}>${opt(outs,AUD.outId,'Sortie',AUD.outLabel)}</select>
   ${canOut()?'':'<p>Ce navigateur ne permet pas de choisir la sortie : le son sort sur la sortie du système. Sur ordinateur, Chrome ou Edge le permettent.</p>'}
   ${named?'':'<p>Les noms des cartes son restent cachés tant que le micro n’est pas autorisé.</p><div class="acts"><button class="bt hi" id="pfAsk">Afficher les cartes son</button></div>'}
-  <p>${ctx?'Moteur audio : '+ctx.sampleRate+' Hz':'Le moteur audio démarre au premier son.'}</p></div>`);
+  <p>${ctx?'Moteur audio : '+ctx.sampleRate+' Hz':'Le moteur audio démarre au premier son.'}</p>${Help.block()}</div>`);
  $('#pfIn').onchange=e=>{AUD.inId=e.target.value;AUD.inLabel=AUD.inId?e.target.selectedOptions[0].textContent:'';savePf();toast('Entrée audio choisie pour REC')};
  $('#pfOut').onchange=async e=>{AUD.outId=e.target.value;AUD.outLabel=AUD.outId?e.target.selectedOptions[0].textContent:'';savePf();await ensure();applyOut(true)};
  const ask=$('#pfAsk');if(ask)ask.onclick=async()=>{try{const st=await md.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());prefs()}catch(e){toast('Micro refusé — autorise le micro pour ce site dans le navigateur',4000)}}}
 const savePf=()=>{try{localStorage.setItem(AK,JSON.stringify(AUD))}catch(e){}};
 $('#bPrefs').onclick=prefs;
 /* ---------- WHAT'S NEW : nouveautés de la version et historique ---------- */
-const CHANGELOG=[["0.99.38","17 décembre 2026",["Chaque fichier exporté porte un numéro qui augmente (001, 002...)."]],["0.99.37","17 décembre 2026",["MESURES : jusqu'à 128 mesures (1, 2, 4, 8, 16, 32, 64, 128), ou tout le fichier."]],["0.99.36", "17 décembre 2026", ["Bouton « What's new » : cette page, avec l'historique des versions.", "Sur téléphone, un potard touché se déplie en grand curseur vertical sur toute la hauteur de l'écran.", "Signature « Rossignol Grip Vibe Coding » en bas de page."]], ["0.99.35", "17 décembre 2026", ["Panneau TRANSPORT à part, avec de gros boutons lumineux : PLAY, STOP, LOOP, REC, MESURES, EXPORT.", "MESURES : lecture et export limités à 1, 2, 4 ou 8 mesures au tempo affiché, ou tout le fichier.", "EXPORT WAV : le son traité par le rack, enregistré en temps réel.", "Menu PRÉFS : choix de la sortie audio et de l'entrée (micro ou carte son)."]], ["0.99.34", "16 décembre 2026", ["Bouton REC : prise en direct au micro du téléphone ou de l'ordinateur, envoyée aussitôt dans le rack.", "L'appli a son propre dépôt et sa propre adresse.", "Dédicace « To Yenkov · From Pantin » en petit à côté du nom."]], ["0.99.33", "décembre 2026", ["Version de départ de cet historique : rack de voix complet (correction de hauteur, EQ, compresseur, de-esser, réverb, delay, doubleur, mastering), édition Yenkov.", "Les versions précédentes n'ont pas été consignées."]]];
+const CHANGELOG=[["0.99.39","17 décembre 2026",["Menu PRÉFS : bouton Notice, avec le mode d'emploi en 5 langues (français, anglais, espagnol, italien, allemand) et une dédicace à Yenkov.","Bouton « Yenkov would love to add », dans la langue choisie : un message à écrire, envoyé par e-mail avec le bouton Demander."]],["0.99.38","17 décembre 2026",["Chaque fichier exporté porte un numéro qui augmente (001, 002...)."]],["0.99.37","17 décembre 2026",["MESURES : jusqu'à 128 mesures (1, 2, 4, 8, 16, 32, 64, 128), ou tout le fichier."]],["0.99.36", "17 décembre 2026", ["Bouton « What's new » : cette page, avec l'historique des versions.", "Sur téléphone, un potard touché se déplie en grand curseur vertical sur toute la hauteur de l'écran.", "Signature « Rossignol Grip Vibe Coding » en bas de page."]], ["0.99.35", "17 décembre 2026", ["Panneau TRANSPORT à part, avec de gros boutons lumineux : PLAY, STOP, LOOP, REC, MESURES, EXPORT.", "MESURES : lecture et export limités à 1, 2, 4 ou 8 mesures au tempo affiché, ou tout le fichier.", "EXPORT WAV : le son traité par le rack, enregistré en temps réel.", "Menu PRÉFS : choix de la sortie audio et de l'entrée (micro ou carte son)."]], ["0.99.34", "16 décembre 2026", ["Bouton REC : prise en direct au micro du téléphone ou de l'ordinateur, envoyée aussitôt dans le rack.", "L'appli a son propre dépôt et sa propre adresse.", "Dédicace « To Yenkov · From Pantin » en petit à côté du nom."]], ["0.99.33", "décembre 2026", ["Version de départ de cet historique : rack de voix complet (correction de hauteur, EQ, compresseur, de-esser, réverb, delay, doubleur, mastering), édition Yenkov.", "Les versions précédentes n'ont pas été consignées."]]];
 $('#ver').textContent='V'+CHANGELOG[0][0];$('#bNews').textContent="What's new in V"+CHANGELOG[0][0];
 $('#bNews').onclick=()=>{openDlg("What's new in V"+CHANGELOG[0][0],CHANGELOG.map(([v,d,it],i)=>`<section class="nv${i?'':' now'}"><h4>V${v}<span>${d}${i?'':' · version actuelle'}</span></h4><ul>${it.map(t=>`<li>${t.replace(/[<>&]/g,'')}</li>`).join('')}</ul></section>`).join(''));$('.dlg').classList.add('big');$('.dlg').scrollTop=0};
 
