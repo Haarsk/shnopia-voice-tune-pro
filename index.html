@@ -204,6 +204,14 @@ select,.bpm input,.bs button{background:#0d1110;border-color:#465049;color:var(-
 .ksl-h{position:absolute;left:50%;width:50px;height:18px;margin:0 0 -9px -25px;border-radius:9px;background:linear-gradient(#f4f5f1,#969d97);border:1px solid #151a18;box-shadow:0 2px 6px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion:reduce){.ksl{transition:none}}
 .credit{margin:16px 0 8px;font:600 11px Inter,Arial,sans-serif;letter-spacing:.14em;color:#4c5650;text-align:center}
+.news-btn{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;cursor:pointer;font:700 12px Inter,Arial,sans-serif;background:#151a18;color:#d8ff2e;border:1px solid #0a0d0c;box-shadow:0 1px 0 rgba(255,255,255,.55)}
+.dlg.big{width:min(900px,100%);height:calc(100vh - 24px);max-height:none}
+.nv{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.nv h4{margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font:700 20px 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--tx)}
+.nv h4 span{font-size:13px;font-weight:500;color:var(--mu)}
+.nv.now h4{font-size:28px;color:var(--ac)}
+.nv ul{margin:0;padding-left:20px}.nv li{margin:6px 0;font-size:15px;line-height:1.45}
+.tp-measures{flex-wrap:wrap}.tp-seg{min-width:42px}
 </style>
 </head>
 <body>
@@ -212,7 +220,7 @@ select,.bpm input,.bs button{background:#0d1110;border-color:#465049;color:var(-
 <header class="top">
   <div class="brand">
     <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#151a18"/><g fill="none" stroke="var(--ac)" stroke-width="3" stroke-linecap="round"><path d="M9 17v6M14.500 12v16M20 8v24M25.500 13v14M31 17v6"/></g></svg>
-    <div><b>Shnopia Voice Tune Pro <span class="ded">To Yenkov · From Pantin</span></b><small>V0.99.33 &nbsp;|&nbsp; VOCAL PROCESSING</small></div>
+    <div><b>Shnopia Voice Tune Pro <span class="ded">To Yenkov · From Pantin</span></b><small><span id="ver">V0.99.36</span> &nbsp;|&nbsp; VOCAL PROCESSING</small><button id="bNews" class="news-btn" aria-haspopup="dialog">What&#39;s new</button></div>
   </div>
   <div class="meters">
     <div class="mr"><span>IN</span><div class="mt"><i id="mIn"></i></div><em id="vIn">-∞ dB</em></div>
@@ -246,7 +254,7 @@ select,.bpm input,.bs button{background:#0d1110;border-color:#465049;color:var(-
     <button id="bRec" class="tp-btn tp-rec" aria-pressed="false" title="Enregistrer en direct au micro ou à la carte son"><i>●</i><span id="bRecL">REC</span></button>
     <div class="tp-measures" role="group" aria-label="Longueur de lecture et d'export, en mesures">
       <span>MESURES</span>
-      <button class="tp-seg lit" data-bars="0">TOUT</button><button class="tp-seg" data-bars="1">1</button><button class="tp-seg" data-bars="2">2</button><button class="tp-seg" data-bars="4">4</button><button class="tp-seg" data-bars="8">8</button>
+      <button class="tp-seg lit" data-bars="0">TOUT</button><button class="tp-seg" data-bars="1">1</button><button class="tp-seg" data-bars="2">2</button><button class="tp-seg" data-bars="4">4</button><button class="tp-seg" data-bars="8">8</button><button class="tp-seg" data-bars="16">16</button><button class="tp-seg" data-bars="32">32</button><button class="tp-seg" data-bars="64">64</button><button class="tp-seg" data-bars="128">128</button>
     </div>
     <button id="bExport" class="tp-btn tp-exp" disabled title="Exporter le son traité par le rack en fichier WAV, sur la longueur choisie"><i>⤓</i><span id="bExportL">EXPORT WAV</span></button>
   </div>
@@ -800,7 +808,7 @@ $('#bDash').onclick=()=>{scrollTo({top:0,behavior:'smooth'});$$('.tab').forEach(
 const SKINS=['neon','studio','ember'],SKN={neon:'ACID',studio:'CALANQUES',ember:'SUNSET'};function cycleTheme(){P.skin=SKINS[(SKINS.indexOf(P.skin)+1)%3];document.documentElement.dataset.skin=P.skin;$('#thN').textContent=SKN[P.skin];eqDirty=true;drawWheel();save()}
 $('#bTheme').onclick=cycleTheme;
 function openDlg(t,h){$('#dT').textContent=t;$('#dB').innerHTML=h;$('#ov').hidden=false;$('#dX').focus()}
-function closeDlg(){$('#ov').hidden=true}
+function closeDlg(){$('#ov').hidden=true;$('.dlg').classList.remove('big')}
 $('#dX').onclick=closeDlg;$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
 function loadPreset(o){const keep={adv:P.adv,skin:P.skin,loop:P.loop,bpm:P.bpm,key:P.key,scale:P.scale};P={...cp(DEF),...cp(o),...keep};if(!P.eq)P.eq=cp(EQP['Vocal Clean']);syncAll();changed()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -833,6 +841,11 @@ async function prefs(){const md=navigator.mediaDevices;let devs=[];try{if(md&&md
  const ask=$('#pfAsk');if(ask)ask.onclick=async()=>{try{const st=await md.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());prefs()}catch(e){toast('Micro refusé — autorise le micro pour ce site dans le navigateur',4000)}}}
 const savePf=()=>{try{localStorage.setItem(AK,JSON.stringify(AUD))}catch(e){}};
 $('#bPrefs').onclick=prefs;
+/* ---------- WHAT'S NEW : nouveautés de la version et historique ---------- */
+const CHANGELOG=[["0.99.37","17 décembre 2026",["MESURES : jusqu'à 128 mesures (1, 2, 4, 8, 16, 32, 64, 128), ou tout le fichier."]],["0.99.36", "17 décembre 2026", ["Bouton « What's new » : cette page, avec l'historique des versions.", "Sur téléphone, un potard touché se déplie en grand curseur vertical sur toute la hauteur de l'écran.", "Signature « Rossignol Grip Vibe Coding » en bas de page."]], ["0.99.35", "17 décembre 2026", ["Panneau TRANSPORT à part, avec de gros boutons lumineux : PLAY, STOP, LOOP, REC, MESURES, EXPORT.", "MESURES : lecture et export limités à 1, 2, 4 ou 8 mesures au tempo affiché, ou tout le fichier.", "EXPORT WAV : le son traité par le rack, enregistré en temps réel.", "Menu PRÉFS : choix de la sortie audio et de l'entrée (micro ou carte son)."]], ["0.99.34", "16 décembre 2026", ["Bouton REC : prise en direct au micro du téléphone ou de l'ordinateur, envoyée aussitôt dans le rack.", "L'appli a son propre dépôt et sa propre adresse.", "Dédicace « To Yenkov · From Pantin » en petit à côté du nom."]], ["0.99.33", "décembre 2026", ["Version de départ de cet historique : rack de voix complet (correction de hauteur, EQ, compresseur, de-esser, réverb, delay, doubleur, mastering), édition Yenkov.", "Les versions précédentes n'ont pas été consignées."]]];
+$('#ver').textContent='V'+CHANGELOG[0][0];$('#bNews').textContent="What's new in V"+CHANGELOG[0][0];
+$('#bNews').onclick=()=>{openDlg("What's new in V"+CHANGELOG[0][0],CHANGELOG.map(([v,d,it],i)=>`<section class="nv${i?'':' now'}"><h4>V${v}<span>${d}${i?'':' · version actuelle'}</span></h4><ul>${it.map(t=>`<li>${t.replace(/[<>&]/g,'')}</li>`).join('')}</ul></section>`).join(''));$('.dlg').classList.add('big');$('.dlg').scrollTop=0};
+
 if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(!$('#ov').hidden&&$('#pfIn'))prefs()});
 function help(){openDlg('Aide',`<ul>
 <li><b>Source :</b> « Voix démo » joue un chant volontairement faux en C# mineur, « Démo Fip » une voix qui chante « Fip, et les serres de Pantin », fausse elle aussi ; « Charger un fichier » ou un glisser-déposer accepte MP3, WAV, M4A…</li>
