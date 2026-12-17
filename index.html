@@ -193,6 +193,16 @@ select,.bpm input,.bs button{background:#0d1110;border-color:#465049;color:var(-
 .pf label{display:block;margin:12px 0 4px;font:700 15px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.06em}
 .pf select{width:100%;min-height:40px;font-size:16px;padding:6px;border-radius:6px;background:#0a0d0c;color:inherit;border:1px solid var(--ln)}
 .pf p{margin:6px 0;font-size:14px;line-height:1.4;opacity:.85}
+
+/* Potard -> grand curseur vertical au toucher */
+.ksl{position:fixed;top:6px;bottom:6px;width:76px;z-index:2147483000;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 22px;border-radius:38px;background:linear-gradient(180deg,#1a1f1d,#101413);border:2px solid #d8ff2e;box-shadow:0 0 0 100vmax rgba(0,0,0,.35),0 0 26px rgba(216,255,46,.35);pointer-events:none;opacity:0;transform:scale(.1);transform-origin:50% var(--oy,50%);transition:transform .16s cubic-bezier(.2,.9,.3,1.1),opacity .12s}
+.ksl.on{opacity:1;transform:scale(1)}
+.ksl b{font:800 9px/1.1 Inter,Arial,sans-serif;letter-spacing:.06em;color:#f3f5ee;text-align:center;padding:0 4px}
+.ksl em{font:700 13px ui-monospace,monospace;font-style:normal;color:#d8ff2e;white-space:nowrap}
+.ksl-t{position:relative;flex:1;width:16px;margin-top:8px;border-radius:8px;background:#0d1110;border:1px solid #39423c}
+.ksl-f{position:absolute;left:0;right:0;bottom:0;border-radius:8px;background:#d8ff2e}
+.ksl-h{position:absolute;left:50%;width:50px;height:18px;margin:0 0 -9px -25px;border-radius:9px;background:linear-gradient(#f4f5f1,#969d97);border:1px solid #151a18;box-shadow:0 2px 6px rgba(0,0,0,.7)}
+@media (prefers-reduced-motion:reduce){.ksl{transition:none}}
 </style>
 </head>
 <body>
@@ -405,9 +415,47 @@ function drawK(id){const el=$(`.kn[data-k="${id}"]`);if(!el)return;const v=kv(id
 function setK(id,v){const[,mn,mx,,,,int]=K[id];v=clamp(v,mn,mx);if(int)v=Math.round(v);
  if(EK.has(id)){if(B().lk)return toast('Bande verrouillée');B()[{eFreq:'f',eGain:'g',eQ:'q'}[id]]=v;eqDirty=true}else P[id]=v;drawK(id);changed()}
 const allK=()=>Object.keys(K).forEach(drawK);
+// Sur écran tactile, le potard touché devient un grand curseur vertical sur toute la hauteur
+// de l'écran, pour régler finement ; il se replie en rond dès qu'on lâche.
+const knobSlider = (() => {
+  let el, fill, thumb, lab, val, on = false;
+  function make() {
+    el = document.createElement('div');
+    el.className = 'ksl';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<b></b><em></em><div class="ksl-t"><i class="ksl-f"></i><i class="ksl-h"></i></div>';
+    document.body.appendChild(el);
+    lab = el.querySelector('b'); val = el.querySelector('em');
+    fill = el.querySelector('.ksl-f'); thumb = el.querySelector('.ksl-h');
+  }
+  return {
+    get on() { return on; },
+    // Course du doigt pour parcourir toute la plage : la hauteur de la piste
+    get range() { return Math.max(200, window.innerHeight - 110); },
+    show(anchor, label) {
+      if (!el) make();
+      const r = anchor.getBoundingClientRect();
+      const w = 76;
+      el.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+      el.style.setProperty('--oy', (r.top + r.height / 2) + 'px');
+      lab.textContent = label;
+      on = true;
+      el.classList.add('on');
+    },
+    set(norm, text) {
+      if (!on) return;
+      const p = Math.max(0, Math.min(1, norm)) * 100;
+      fill.style.height = p + '%';
+      thumb.style.bottom = p + '%';
+      val.textContent = text;
+    },
+    hide() { on = false; if (el) el.classList.remove('on'); }
+  };
+})();
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('.kn');if(!el)return;e.preventDefault();el.focus();const id=el.dataset.k;el.setPointerCapture(e.pointerId);let y=e.clientY,n=toN(id,kv(id));
- const mv=ev=>{n=clamp(n+(y-ev.clientY)/(ev.shiftKey?800:180),0,1);y=ev.clientY;setK(id,fromN(id,n))};
- const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)};
+ if(e.pointerType!=='mouse'){knobSlider.show(el.querySelector('svg')||el,K[id][0]);knobSlider.set(n,fmt(id,kv(id)))}
+ const mv=ev=>{n=clamp(n+(y-ev.clientY)/(knobSlider.on?knobSlider.range:ev.shiftKey?800:180),0,1);y=ev.clientY;setK(id,fromN(id,n));knobSlider.set(n,fmt(id,kv(id)))};
+ const up=()=>{knobSlider.hide();el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)};
  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)});
 document.addEventListener('wheel',e=>{const el=e.target.closest('.kn');if(!el)return;e.preventDefault();const id=el.dataset.k;
  if(K[id][6])setK(id,kv(id)-Math.sign(e.deltaY));else setK(id,fromN(id,toN(id,kv(id))-Math.sign(e.deltaY)*(e.shiftKey?.005:.02)))},{passive:false});
